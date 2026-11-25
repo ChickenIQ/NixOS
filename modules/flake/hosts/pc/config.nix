@@ -2,12 +2,9 @@
   flake.hosts."pc" = {
     home.imports = [
       {
-        programs = {
-          mangohud.settings.fps_limit = 235;
-          umbriel.settings.output = {
-            "HDMI-A-2".enabled = false;
-            "DP-2".vrr = "always";
-          };
+        programs.umbriel.settings.output = {
+          "HDMI-A-2".enabled = false;
+          "DP-2".vrr = "always";
         };
       }
     ];

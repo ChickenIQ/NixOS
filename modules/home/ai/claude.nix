@@ -1,0 +1,37 @@
+{
+  flake.homeModules.claude-code =
+    { pkgs, ... }:
+    {
+      programs.claude-code = {
+        enable = true;
+        package = pkgs.unstable.claude-code;
+        context = builtins.readFile ./prompt.md;
+
+        settings = {
+          preferredNotifChannel = "notifications_disabled";
+          workflowKeywordTriggerEnabled = false;
+          apiKeyHelper = "cat ~/.claude/key";
+          disableClaudeAiConnectors = true;
+          promptSuggestionEnabled = false;
+          spinnerTipsEnabled = false;
+          awaySummaryEnabled = false;
+          model = "claude-opus-5-5";
+          feedbackSurveyRate = 0;
+          feedbackDrafts = "off";
+          tui = "fullscreen";
+
+          env = {
+            ANTHROPIC_BASE_URL = "http://box-0.netbird.cloud:8317";
+            CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
+            CLAUDE_CODE_AUTO_MODE_SERVER = "0";
+            CLAUDE_CODE_EFFORT_LEVEL = "high";
+          };
+
+          enabledPlugins = {
+            "rust-analyzer-lsp@claude-plugins-official" = true;
+            "gopls-lsp@claude-plugins-official" = true;
+          };
+        };
+      };
+    };
+}

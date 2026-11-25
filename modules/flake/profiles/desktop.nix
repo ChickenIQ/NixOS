@@ -3,12 +3,12 @@
   flake.profiles.desktop = {
     home.imports = with self.homeModules; [
       development
+      antigravity
       claude-code
       kde-tools
       k8s-tools
       noctalia
       programs
-      opencode
       flatpak
       umbriel
       luciole

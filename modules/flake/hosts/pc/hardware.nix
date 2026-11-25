@@ -12,7 +12,7 @@
       systemd.sleep.settings.Sleep.AllowHibernation = "no";
 
       boot = {
-        kernelParams = [ "amdgpu.dcdebugmask=0x20000" ];
+        # kernelParams = [ "amdgpu.dcdebugmask=0x20000" ];
         kernelModules = [ "nct6775" ];
         zswap.enable = true;
       };
@@ -31,7 +31,7 @@
 
             performance_level: manual
             power_states:
-              memory_clock: [2,3,4,5]
+              memory_clock: [5]
 
             fan_control_enabled: true
             fan_control_settings:
