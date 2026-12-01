@@ -12,13 +12,7 @@
         };
       };
 
-      # TMP
-      environment.systemPackages = [
-        (pkgs.unstable.alpaca.overridePythonAttrs (old: {
-          dependencies = old.dependencies ++ [ pkgs.unstable.python3Packages.pandas ];
-        }))
-      ];
-
+      environment.systemPackages = [ pkgs.unstable.alpaca ];
       persistence.directories = [ "/var/lib/private/ollama" ];
     };
 }

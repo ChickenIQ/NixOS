@@ -1,130 +1,73 @@
 {
-  flake.hosts."box-0" =
+  flake.hosts."box-0".home =
     {
       inputs,
       config,
+      pkgs,
       lib,
       ...
     }:
-    let
-      agents = {
-        hermes-0.net = "10.233.0";
-        hermes-1 = {
-          net = "10.233.1";
-          instructions = "Always reply in Romanian.";
-          settings = {
-            tts.edge.voice = "ro-RO-AlinaNeural";
-            stt.language = "ro";
-          };
-        };
+    {
+      imports = [ inputs.hermes-agent.homeManagerModules.default ];
+
+      programs.hermes-agent.enable = true;
+
+      systemd.user.services.hermes-agent.Service = {
+        Environment = [ "LD_LIBRARY_PATH=${lib.makeLibraryPath [ pkgs.libopus ]}" ];
+        NoNewPrivileges = lib.mkForce false;
+        PrivateTmp = lib.mkForce false;
       };
 
-      mkAgent =
-        name:
-        {
-          net,
-          settings ? { },
-          instructions ? "",
-        }:
-        {
-          localAddress = "${net}.2";
-          hostAddress = "${net}.1";
-          privateNetwork = true;
-          autoStart = true;
-          bindMounts."/data" = {
-            hostPath = "/data/hermes/${name}";
-            isReadOnly = false;
+      services.hermes-agent = {
+        environmentFiles = [ "${config.services.hermes-agent.hermesHome}/secrets.env" ];
+        extraPackages = [ pkgs.binutils-unwrapped ];
+        backend.mode = "dashboard";
+        gateway.enable = true;
+        enable = true;
+
+        environment = {
+          MATRIX_HOMESERVER = "https://matrix.org";
+          MATRIX_MAX_MEDIA_BYTES = "1073741824";
+          MATRIX_DEVICE_ID = "box-0";
+          MATRIX_ENCRYPTION = "true";
+        };
+
+        settings = {
+          compression = {
+            idle_compact_after_seconds = 1500;
+            threshold_tokens = 250000;
           };
 
-          config = {
-            imports = [ inputs.hermes-agent.nixosModules.default ];
+          delegation.model = "claude-sonnet-5-5";
+          approvals.mode = "off";
 
-            networking.useHostResolvConf = false;
-            networking.nameservers = [
-              "1.1.1.1"
-              "8.8.8.8"
-            ];
-
-            system.stateVersion = config.vars.stateVersion;
-            nix.registry.nixpkgs.flake = inputs.nixpkgs;
-            nix.settings.experimental-features = [
-              "nix-command"
-              "flakes"
-            ];
-
-            systemd.services.hermes-agent.serviceConfig.ReadWritePaths = [
-              "/nix/var/nix/profiles/per-user/hermes"
-              "/data"
-            ];
-
-            systemd.tmpfiles.rules = [
-              "L+ /var/lib/hermes/.nix-profile - - - - /nix/var/nix/profiles/per-user/hermes/profile"
-              "d /nix/var/nix/profiles/per-user/hermes 0755 hermes hermes -"
-              "d /data 0700 hermes hermes -"
-            ];
-
-            services.hermes-agent = {
-              workingDirectory = "/var/lib/hermes/workspace";
-              environmentFiles = [ "/root/hermes.env" ];
-              addToSystemPackages = true;
-              enable = true;
-
-              environment = {
-                MATRIX_HOMESERVER = "https://matrix.org";
-                MATRIX_MAX_MEDIA_BYTES = "1073741824";
-                MATRIX_ENCRYPTION = "true";
-                MATRIX_DEVICE_ID = name;
+          auxiliary =
+            lib.mapAttrs
+              (_: model: {
+                inherit model;
+                provider = "main";
+              })
+              {
+                memory_query_rewrite = "claude-haiku-5-5";
+                title_generation = "claude-haiku-5-5";
+                compression = "claude-sonnet-5-5";
+                group_router = "claude-haiku-5-5";
+                voice_chat = "claude-haiku-5-5";
+                goal_judge = "claude-haiku-5-5";
+                curator = "claude-sonnet-5-5";
+                approval = "claude-haiku-5-5";
+                vision = "claude-sonnet-5-5";
+                monitor = "claude-haiku-5-5";
+                mcp = "claude-haiku-5-5";
               };
 
-              settings = lib.mkMerge [
-                {
-                  delegation.model = "claude-sonnet-5-5";
-                  stt.local.model = "small";
-                  approvals.mode = "off";
-                  # probably haiku shouldn't be curator idk
-                  # consolidator should be sonnet
-                  # enable auto shit
-                  auxiliary = lib.genAttrs [ "compression" "title_generation" "curator" "mcp" ] (_: {
-                    model = "claude-haiku-5-5";
-                    provider = "main";
-                  });
-                  model = {
-                    base_url = "http://${net}.1:8317/v1";
-                    key_env = "CLIPROXY_API_KEY";
-                    default = "claude-opus-5-5";
-                    provider = "custom";
-                  };
-                }
-                settings
-              ];
-
-              documents."AGENTS.md" = ''
-                # Tools
-
-                You run on NixOS. There is no apt or pip.
-                - One-off: `nix shell nixpkgs#<pkg> -c <cmd>`
-                - Persistent: keep a flake at /var/lib/hermes/tools whose default package is a
-                  `buildEnv` of your tools (input `nixpkgs.url = "nixpkgs"`). After editing it run
-                  `nix profile upgrade --all` (first time: `nix profile install /var/lib/hermes/tools`).
-
-                # Files
-
-                Save anything the user wants to keep in /data.
-
-                ${instructions}
-              '';
-            };
+          model = {
+            base_url = "http://127.0.0.1:8317/v1";
+            key_env = "CLIPROXY_API_KEY";
+            default = "claude-opus-5-5";
+            provider = "custom";
           };
         };
-    in
-    {
-      systemd.tmpfiles.rules = lib.mapAttrsToList (name: _: "d /data/hermes/${name} - - - -") agents;
-      networking.firewall.interfaces."ve-+".allowedTCPPorts = [ 8317 ];
-      persistence.directories = [ "/var/lib/nixos-containers" ];
-      containers = lib.mapAttrs mkAgent agents;
-      networking.nat = {
-        internalInterfaces = [ "ve-+" ];
-        enable = true;
       };
     };
 }

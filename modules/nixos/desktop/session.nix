@@ -10,14 +10,7 @@
       systemd.user.services.umbriel.environment.TZDIR = "/etc/zoneinfo";
       time.timeZone = config.vars.timeZone;
 
-      # TMP until upstream
-      xdg.portal = {
-        config.umbriel = {
-          "org.freedesktop.impl.portal.FileChooser" = "luciole;gtk";
-          default = "umbriel;gtk";
-        };
-        extraPortals = [ inputs'.luciole.packages.default ];
-      };
+      xdg.portal.extraPortals = [ inputs'.luciole.packages.default ];
 
       services = {
         displayManager.noctalia-greeter.enable = true;

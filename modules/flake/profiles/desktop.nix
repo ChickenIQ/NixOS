@@ -26,6 +26,7 @@
       network-manager
       peripherals
       secureboot
+      tailscale
       programs
       pipewire
       session
