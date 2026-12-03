@@ -19,7 +19,7 @@
       };
 
       boot = {
-        kernelParams = [ "iommu=pt" ];
+        kernelParams = lib.mkIf (!lib.elem "eac" config.system.nixos.tags) [ "iommu=pt" ];
         kernelModules = [
           "vfio_iommu_type1"
           "vfio_pci"

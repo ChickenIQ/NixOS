@@ -8,5 +8,6 @@
     libvirt
     # ollama
     amd
+    eac
   ];
 }
