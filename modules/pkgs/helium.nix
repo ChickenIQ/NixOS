@@ -5,7 +5,7 @@
       packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
         helium = pkgs.appimageTools.wrapType2 rec {
           pname = "helium";
-          version = "0.21.2.1";
+          version = "0.22.7.1";
           dieWithParent = false;
 
           src = pkgs.fetchurl {

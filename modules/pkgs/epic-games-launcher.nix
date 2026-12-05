@@ -7,7 +7,10 @@
           pname = "epic-games-launcher";
           version = "0.126.0+gcd2ec5e";
           dieWithParent = false;
-          extraPkgs = pkgs: [ pkgs.gnutls ];
+          extraPkgs = pkgs: [
+            pkgs.python3
+            pkgs.gnutls
+          ];
 
           src = pkgs.fetchurl {
             url = "https://content-download-egs.distro.on.epicgames.com/Builds/EGLv2/${lib.escapeURL version}/Linux/EpicGamesLauncher-x86_64.AppImage";

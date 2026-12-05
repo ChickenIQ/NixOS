@@ -1,105 +1,152 @@
+{ inputs, ... }:
 {
   flake.nixosModules.eac =
     {
+      extendModules,
       config,
-      lib,
       pkgs,
+      lib,
       ...
     }:
     let
-      kernel = pkgs.self.linux-cachyos-eac;
-      esp = config.boot.loader.efi.efiSysMountPoint;
-      dir = "${esp}/EFI/cachyos-eac";
+      cachy = inputs.nix-cachyos-kernel.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+      eac = (extendModules { modules = [ eacModule ]; }).config;
+      sys = eac.system.build.toplevel;
       label = "CachyOS EAC";
 
-      install = pkgs.writeShellScript "eac-install" ''
-        set -euo pipefail
-        PATH=${
-          lib.makeBinPath (
-            with pkgs;
-            [
-              coreutils
-              util-linux
-              efibootmgr
-              gnused
-              gnugrep
-            ]
-          )
-        }:$PATH
-        sys=$(readlink -f "$1/specialisation/eac")
+      install = pkgs.writeShellApplication {
+        name = "eac-install";
 
-        mkdir -p ${dir}/loader/entries
-        install -m644 ${kernel.systemd-boot} ${dir}/systemd-bootx64.efi.new
-        mv -f ${dir}/systemd-bootx64.efi.new ${dir}/systemd-bootx64.efi
-        install -m644 $sys/kernel ${dir}/vmlinuz
-        install -m644 $sys/initrd ${dir}/initrd
-
-        mkdir -p ${esp}/loader/entries
-        printf 'title   NixOS (EAC)\nlinux   /EFI/cachyos-eac/vmlinuz\ninitrd  /EFI/cachyos-eac/initrd\noptions init=%s/init %s\n' \
-          "$sys" "$(cat $sys/kernel-params)" > ${esp}/loader/entries/cachyos-eac.conf
-        printf 'default cachyos-eac.conf\ntimeout 0\n' > ${esp}/loader/loader.conf
-
-        if ! efibootmgr | grep '\* ${label}' >/dev/null; then
-          dev=$(findmnt -no SOURCE ${esp})
-          efibootmgr --quiet --create-only \
-            --disk "/dev/$(lsblk -no PKNAME "$dev")" \
-            --part "$(cat /sys/class/block/$(basename "$dev")/partition)" \
-            --label '${label}' --loader '\EFI\cachyos-eac\systemd-bootx64.efi'
-        fi
-      '';
-    in
-    {
-      specialisation.eac.configuration = {
-        system.nixos.tags = [ "eac" ];
-        boot.kernelPackages = lib.mkForce (pkgs.linuxPackagesFor kernel);
-        boot.extraModulePackages = lib.mkForce [ ];
-        boot.kernelModules = lib.mkForce [ ];
-        boot.initrd.allowMissingModules = true;
-        boot.kernelParams = [
-          "lockdown=integrity"
-          "iommu.passthrough=0"
-          "intel_iommu=on"
-          "module.sig_enforce=1"
-          "sysctl.kernel.kexec_load_disabled=1"
+        runtimeInputs = with pkgs; [
+          util-linux
+          efibootmgr
+          coreutils
+          gnugrep
         ];
+
+        text = ''
+          cd ${config.boot.loader.efi.efiSysMountPoint}
+          install -Dm644 ${cachy.systemd-boot-cachyos-signed}/systemd-bootx64.efi EFI/cachyos-eac/systemd-bootx64.efi
+          install -m644 ${sys}/kernel EFI/cachyos-eac/vmlinuz
+          install -m644 ${sys}/initrd EFI/cachyos-eac/initrd
+
+          install -Dm644 ${pkgs.writeText "cachyos-eac.conf" ''
+            title   NixOS (EAC)
+            linux   /EFI/cachyos-eac/vmlinuz
+            initrd  /EFI/cachyos-eac/initrd
+            options init=${sys}/init ${toString eac.boot.kernelParams}
+          ''} loader/entries/cachyos-eac.conf
+
+          install -Dm644 ${pkgs.writeText "loader.conf" ''
+            default cachyos-eac.conf
+            timeout 0
+          ''} loader/loader.conf
+
+          ${lib.optionalString config.boot.loader.efi.canTouchEfiVariables ''
+            if ! efibootmgr | grep -qE '^Boot[0-9A-F]{4}[* ] ${label}'; then
+              read -r disk part < <(lsblk -no PKNAME,PARTN "$(findmnt -no SOURCE .)")
+              efibootmgr --quiet --create-only --disk "/dev/$disk" --part "$part" \
+                --label '${label}' --loader '\EFI\cachyos-eac\systemd-bootx64.efi'
+            fi
+          ''}
+        '';
+      };
+
+      eacModule = {
+        eac.isEacSystem = true;
+
+        boot = {
+          kernelPackages = lib.mkForce cachy.linuxPackages-cachyos-eac;
+          extraModulePackages = lib.mkForce [ ];
+          kernelModules = lib.mkForce [ ];
+          kernelParams = [
+            "sysctl.kernel.kexec_load_disabled=1"
+            "module.sig_enforce=1"
+            "iommu.passthrough=0"
+            "lockdown=integrity"
+            "intel_iommu=on"
+          ];
+        };
+
         security.lsm = lib.mkForce [
+          "integrity"
           "landlock"
           "lockdown"
           "yama"
-          "integrity"
           "bpf"
         ];
-        
-        persistence.directories =
-          map
-            (directory: {
-              inherit directory;
-              inInitrd = true;
-            })
-            [
-              "/usr/lib/systemd/system"
-              "/usr/local/bin"
-              "/var/lib/easyanticheat_eos"
-            ];
+
+        persistence.directories = [
+          "/var/lib/easyanticheat_eos"
+          "/usr/local/bin"
+        ];
+
+        systemd = {
+          tmpfiles.rules = [ "d /usr/lib/systemd/system/sockets.target.d 0755 root root -" ];
+
+          sockets.easyanticheat_eos = {
+            socketConfig.ListenSequentialPacket = "@easyanticheat_eos";
+            wantedBy = [ "sockets.target" ];
+          };
+
+          services.easyanticheat_eos = {
+            startLimitIntervalSec = 10;
+            startLimitBurst = 20;
+            environment = {
+              inherit (config.environment.sessionVariables) NIX_LD NIX_LD_LIBRARY_PATH;
+              EAC_MODE_SERVICE = "1";
+            };
+
+            serviceConfig = {
+              ExecStart = "/usr/local/bin/easyanticheat_eos";
+              TimeoutStartSec = 10;
+              NonBlocking = true;
+              Type = "notify";
+            };
+          };
+        };
+      };
+    in
+    {
+      options.eac.isEacSystem = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        internal = true;
       };
 
-      boot.loader.limine.extraInstallCommands = ''
-        ${install} /nix/var/nix/profiles/system
-      '';
+      config = {
+        boot.loader.limine.extraInstallCommands = lib.mkIf (!config.eac.isEacSystem) (lib.getExe install);
 
-      environment.systemPackages = [
-        (pkgs.writeShellScriptBin "eac-enroll" ''
-          set -eu
-          install -Dm644 ${kernel.ca} /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der
-          exec ${pkgs.sbctl}/bin/sbctl enroll-keys --append --partial db --custom --ignore-immutable
-        '')
+        environment.systemPackages = [
+          (pkgs.writeShellApplication {
+            runtimeInputs = [ pkgs.sbctl ];
+            name = "eac-enroll";
+            text = ''
+              install -Dm644 ${cachy.cachyos-eac-signing-key}/cachyos-eac-ca.der /var/lib/sbctl/keys/custom/db/cachyos-eac-ca.der
+              sbctl enroll-keys --append --partial db --custom --ignore-immutable
+            '';
+          })
 
-        (pkgs.writeShellScriptBin "eac-reboot" ''
-          set -eu
-          n=$(${pkgs.efibootmgr}/bin/efibootmgr | sed -n 's/^Boot\([0-9A-F]\{4\}\)\* ${label}.*/\1/p')
-          [ -n "$n" ] || { echo "no '${label}' firmware entry" >&2; exit 1; }
-          ${pkgs.efibootmgr}/bin/efibootmgr --quiet --bootnext "$n" && systemctl reboot
-        '')
-      ];
+          (pkgs.writeShellApplication {
+            name = "eac-reboot";
+            runtimeInputs = with pkgs; [
+              efibootmgr
+              systemd
+              gawk
+            ];
+            text = ''
+              entry="$(efibootmgr | awk '/${label}/ { print substr($1, 5, 4); exit }')"
+
+              if [[ -z "$entry" ]]; then
+                echo "${label} entry not found" >&2
+                exit 1
+              fi
+
+              efibootmgr --bootnext "$entry"
+              systemctl reboot
+            '';
+          })
+        ];
+      };
     };
 }
