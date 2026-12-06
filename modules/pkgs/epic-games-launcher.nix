@@ -4,6 +4,7 @@
     {
       packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
         epic-games-launcher = pkgs.appimageTools.wrapType2 rec {
+          profile = "export EGL_DISABLE_SELF_UPDATE=1";
           pname = "epic-games-launcher";
           version = "0.126.0+gcd2ec5e";
           dieWithParent = false;

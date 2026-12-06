@@ -8,7 +8,7 @@
 
         src = pkgs.fetchurl {
           url = "https://launcher.hytale.com/builds/release/linux/amd64/hytale-launcher-latest.flatpak";
-          hash = "sha256-7pjDqC5YIw9sk/FxkPzGdE+d4EnS+PNIVjq3bYB3pkI=";
+          hash = "sha256-s5PDpYksqlzfCzmH6LEXqzzUwVNKXXNuRslh3pVdx9Q=";
         };
 
         installPhase = "cp $src $out";
