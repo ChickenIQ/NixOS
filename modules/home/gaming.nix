@@ -6,7 +6,6 @@
         pkgs.self.epic-games-launcher
         faugus-launcher
         umu-launcher
-        moonlight-qt
       ];
 
       services.flatpak = {

@@ -11,6 +11,7 @@
 
       home.packages = with pkgs; [
         nvtopPackages.full
+        moonlight-qt
         wl-clipboard
         fastfetch
         btop
