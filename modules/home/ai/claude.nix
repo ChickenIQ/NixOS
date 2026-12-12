@@ -9,14 +9,16 @@
         configDir = "${config.xdg.configHome}/claude";
 
         settings = {
+          apiKeyHelper = "cat ${config.programs.claude-code.configDir}/key";
           preferredNotifChannel = "notifications_disabled";
           workflowKeywordTriggerEnabled = false;
-          apiKeyHelper = "cat ${config.programs.claude-code.configDir}/key";
           disableClaudeAiConnectors = true;
           promptSuggestionEnabled = false;
           spinnerTipsEnabled = false;
           awaySummaryEnabled = false;
+          switchModelsOnFlag = false;
           model = "claude-opus-5-5";
+          enableArtifact = false;
           feedbackSurveyRate = 0;
           feedbackDrafts = "off";
           tui = "fullscreen";

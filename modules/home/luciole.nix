@@ -4,7 +4,6 @@
     {
       imports = [ inputs.luciole.homeModules.default ];
       xdg.mimeApps.defaultApplications = lib.genAttrs [
-        "inode/directory"
         "application/x-bzip2-compressed-tar"
         "application/x-bzip-compressed-tar"
         "application/x-zstd-compressed-tar"
@@ -20,6 +19,7 @@
         "application/x-xz"
         "application/zstd"
         "application/zip"
+        "inode/directory"
       ] (_: [ "dev.noctalia.luciole.desktop" ]);
 
       programs.luciole = {

@@ -29,12 +29,16 @@
         targets = {
           xresources.enable = false;
           sxiv.enable = false;
+          gtk.flatpakSupport.enable = false;
         };
       };
 
-      home.packages = with pkgs; [
-        nerd-fonts.jetbrains-mono
-        nerd-fonts.hack
-      ];
+      home = {
+        pointerCursor.dotIcons.enable = false;
+        packages = with pkgs; [
+          nerd-fonts.jetbrains-mono
+          nerd-fonts.hack
+        ];
+      };
     };
 }
