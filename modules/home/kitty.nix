@@ -6,8 +6,6 @@
       ...
     }:
     {
-      qt.kde.settings.kdeglobals.General.TerminalApplication = lib.getExe config.programs.kitty.package;
-
       programs.kitty = {
         enable = true;
 

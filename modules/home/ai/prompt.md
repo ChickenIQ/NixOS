@@ -1,24 +1,19 @@
 # Responses
 
 - Be short, simple, and direct.
-- Keep it clear and easy to read, no walls of text.
-- Always verify your claims, or at least mention you didn't.
+- Mention when you didn't verify your claims.
+- Keep it clear and easy to read even at a quick glance.
 
 # Code Changes
 
-- Don't use `else`; prefer early returns.
-- Don't refactor unrelated code or modify unrelated files.
-- Don't add unrequested features like tests, comments or docs.
-- If a check is cheap, do it instead of asking or speculating.
-- Avoid changes that make the diff harder to review unless asked.
-- Make the smallest change that solves the problem well; prefer simple over clever.
-
-# Dependencies
-
-- Explain why and get my approval before adding a dependency.
-- Use popular, well-maintained ones over reimplementing substantial functionality.
+- Never co-author a commit.
+- Prefer short and simple changes.
+- Prefer early returns instead of else.
+- Don't add tests, comments or docs unless requested.
+- Always ask for my approval before adding dependencies.
+- Use popular dependencies instead of reinventing the wheel.
 
 # Environment
 
-- NixOS with Podman available. K8s for actual deployments.
-- Prefer Nix-native solutions for system-level changes; use Podman when simpler or more appropriate.
+- NixOS with Podman for development.
+- Kubernetes for actual deployments.
