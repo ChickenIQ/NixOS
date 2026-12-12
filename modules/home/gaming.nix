@@ -3,10 +3,10 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs.unstable; [
+        pkgs.self.epic-games-launcher
         faugus-launcher
         umu-launcher
         moonlight-qt
-        pkgs.self.epic-games-launcher
       ];
 
       services.flatpak = {
@@ -16,7 +16,6 @@
             bundle = "${pkgs.self.hytale}";
           }
           "org.prismlauncher.PrismLauncher"
-          "com.heroicgameslauncher.hgl"
           "org.vinegarhq.Sober"
         ];
 
