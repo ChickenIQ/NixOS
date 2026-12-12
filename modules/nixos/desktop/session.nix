@@ -1,16 +1,10 @@
 {
   flake.nixosModules.session =
+    { config, inputs', ... }:
     {
-      config,
-      inputs',
-      pkgs,
-      ...
-    }:
-    {
-      systemd.user.services.umbriel.environment.TZDIR = "/etc/zoneinfo";
-      time.timeZone = config.vars.timeZone;
-
       xdg.portal.extraPortals = [ inputs'.luciole.packages.default ];
+      environment.variables.NIXOS_OZONE_WL = 1;
+      time.timeZone = config.vars.timeZone;
 
       services = {
         displayManager.noctalia-greeter.enable = true;
@@ -20,13 +14,6 @@
           enable = true;
           config.default_sched = "scx_lavd";
         };
-      };
-
-      environment = {
-        variables.NIXOS_OZONE_WL = 1;
-
-        etc."xdg/menus/applications.menu".source =
-          "${pkgs.lxqt.lxqt-menu-data}/etc/xdg/menus/lxqt-applications.menu";
       };
 
       programs = {

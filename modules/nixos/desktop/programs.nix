@@ -16,11 +16,7 @@
       };
 
       environment.systemPackages = with pkgs; [
-        killall
         unzip
-        lsof
-        tree
-        dig
         rar
         bat
         jq
