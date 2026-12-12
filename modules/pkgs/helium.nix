@@ -5,12 +5,12 @@
       packages = lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
         helium = pkgs.appimageTools.wrapType2 rec {
           pname = "helium";
-          version = "0.22.7.1";
+          version = "0.23.1.1";
           dieWithParent = false;
 
           src = pkgs.fetchurl {
             url = "https://github.com/imputnet/helium-linux/releases/download/${version}/${pname}-${version}-x86_64.AppImage";
-            hash = "sha256-3j75w3LG5p3eQM7SW8eG/z0/HmMDjElBF4wHDYqscD8=";
+            hash = "sha256-wnixBfFwhBQCVGAizUwTXXyxfsbfLhK9olcHcfwMsLY=";
           };
 
           extraInstallCommands =

@@ -12,7 +12,7 @@
       systemd.sleep.settings.Sleep.AllowHibernation = "no";
 
       boot = {
-        # kernelParams = [ "amdgpu.dcdebugmask=0x20000" ];
+        # kernelParams = [ "amdgpu.dcdebugmask=0x20002" ];
         kernelModules = [ "nct6775" ];
         zswap.enable = true;
       };
@@ -33,11 +33,15 @@
             power_states:
               memory_clock: [5]
 
+            pmfw_options:
+              zero_rpm: true
+              zero_rpm_threshold: 65
+
             fan_control_enabled: true
             fan_control_settings:
-              mode: curve
-              interval_ms: 500
               temperature_key: edge
+              interval_ms: 500
+              mode: curve
               curve:
                 65: 0.30
                 70: 0.35

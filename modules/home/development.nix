@@ -38,7 +38,7 @@
         python3
 
         # IDEs
-        jetbrains.idea
+        intellij-idea
       ];
     };
 }

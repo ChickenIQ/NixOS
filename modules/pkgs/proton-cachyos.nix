@@ -18,6 +18,7 @@
             updateScript = pkgs.nix-update-script {
               extraArgs = [
                 "--version-regex=cachyos-(.*)-slr"
+                "--use-github-releases"
                 "--flake"
               ];
             };

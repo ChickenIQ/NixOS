@@ -20,7 +20,7 @@
           "org.vinegarhq.Sober"
         ];
 
-        overrides."org.vinegarhq.Sober".Context.devices = "input";
+        overrides.settings."org.vinegarhq.Sober".Context.devices = "input";
       };
     };
 }

@@ -30,7 +30,7 @@
         };
       };
 
-      services.flatpak.overrides.global = {
+      services.flatpak.overrides.settings.global = {
         Context.filesystems = [ "${kdeGlobals}:ro" ];
         Environment = {
           XDG_CONFIG_DIRS = "${kdeGlobals}:/app/etc/xdg:/etc/xdg";

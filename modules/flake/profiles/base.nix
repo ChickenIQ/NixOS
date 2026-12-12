@@ -13,7 +13,6 @@
         podman
         disko
         users
-        boot
         nix
       ];
 

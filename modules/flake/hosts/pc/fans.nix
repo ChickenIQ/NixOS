@@ -25,7 +25,7 @@
           (fan "back" 3 "case_curve" 25 40)
           (fan "front" 4 "case_curve" 20 20)
           (fan "side" 5 "case_curve" 20 20)
-          (fan "pump" 6 "cpu_curve" 25 50)
+          (fan "pump" 6 "cpu_curve" 50 50)
           (fan "under_gpu" 7 "gpu_curve" 5 10)
         ];
 
@@ -51,15 +51,15 @@
             id = "cpu_curve";
             linear = {
               sensor = "cpu_temp";
-              min = 50;
-              max = 85;
+              min = 60;
+              max = 90;
             };
           }
           {
             id = "gpu_curve";
             linear = {
               sensor = "gpu_temp";
-              min = 50;
+              min = 65;
               max = 85;
             };
           }

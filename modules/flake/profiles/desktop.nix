@@ -12,6 +12,7 @@
       flatpak
       umbriel
       luciole
+      gdrive
       gaming
       stylix
       helium
@@ -25,12 +26,10 @@
       self.profiles.base
       network-manager
       peripherals
-      secureboot
       tailscale
       programs
       pipewire
       session
-      kernel
       gaming
       gpu
     ];

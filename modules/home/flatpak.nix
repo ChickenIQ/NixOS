@@ -8,6 +8,10 @@
         enable = true;
         uninstallUnmanaged = true;
         update.auto.enable = true;
+        overrides = {
+          pruneUnmanagedOverrides = true;
+          writeMode = "replace";
+        };
       };
     };
 }

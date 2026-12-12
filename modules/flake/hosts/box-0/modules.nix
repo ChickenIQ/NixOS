@@ -6,6 +6,7 @@
       home.imports = [ self.homeModules.claude-code ];
       imports = with self.nixosModules; [
         self.profiles.server
+        boot-zen
         intel
       ];
 
@@ -14,6 +15,7 @@
       });
 
       vars.user.name = "box";
+      boot.loader.limine.secureBoot.enable = false;
       security.sudo-rs.wheelNeedsPassword = false;
     };
 }

@@ -3,11 +3,11 @@
     { pkgs, ... }:
     {
       home.packages = [ pkgs.ddcutil ];
-
       programs.noctalia = {
         systemd.enable = true;
         enable = true;
         settings = {
+
           bar.default = {
             dead_zone.actions.right = "none";
             widget_spacing = 10;
