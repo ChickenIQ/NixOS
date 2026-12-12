@@ -1,16 +1,17 @@
 {
   flake.homeModules.claude-code =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     {
       programs.claude-code = {
         enable = true;
         package = pkgs.unstable.claude-code;
         context = builtins.readFile ./prompt.md;
+        configDir = "${config.xdg.configHome}/claude";
 
         settings = {
           preferredNotifChannel = "notifications_disabled";
           workflowKeywordTriggerEnabled = false;
-          apiKeyHelper = "cat ~/.claude/key";
+          apiKeyHelper = "cat ${config.programs.claude-code.configDir}/key";
           disableClaudeAiConnectors = true;
           promptSuggestionEnabled = false;
           spinnerTipsEnabled = false;

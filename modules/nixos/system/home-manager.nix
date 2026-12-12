@@ -23,7 +23,12 @@
         extraSpecialArgs = specialArgs;
         backupFileExtension = "hmBackup";
         users.${config.vars.user.name}.imports = [ config.home ];
-        sharedModules = [ { home.stateVersion = config.vars.stateVersion; } ];
+        sharedModules = [
+          {
+            home.stateVersion = config.vars.stateVersion;
+            home.preferXdgDirectories = true;
+          }
+        ];
       };
     };
 }

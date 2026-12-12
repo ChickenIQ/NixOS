@@ -16,10 +16,13 @@
       nix = {
         channel.enable = false;
         optimise.automatic = true;
-        settings.experimental-features = [
-          "nix-command"
-          "flakes"
-        ];
+        settings = {
+          use-xdg-base-directories = true;
+          experimental-features = [
+            "nix-command"
+            "flakes"
+          ];
+        };
       };
 
       persistence.directories = [

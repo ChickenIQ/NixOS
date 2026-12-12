@@ -6,10 +6,10 @@
 
       stylix = {
         enable = true;
-        overlays.enable = false;
-        fonts.sizes.applications = 10;
 
         base16Scheme = "${pkgs.base16-schemes}/share/themes/oxocarbon-dark.yaml";
+        fonts.sizes.applications = 10;
+        overlays.enable = false;
         image = ./wallpaper.png;
         polarity = "dark";
 
@@ -24,6 +24,11 @@
           package = pkgs.kdePackages.breeze;
           name = "breeze_cursors";
           size = 24;
+        };
+
+        targets = {
+          xresources.enable = false;
+          sxiv.enable = false;
         };
       };
 
