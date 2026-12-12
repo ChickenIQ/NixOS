@@ -36,9 +36,6 @@
 
         # Python
         python3
-
-        # IDEs
-        intellij-idea
       ];
     };
 }

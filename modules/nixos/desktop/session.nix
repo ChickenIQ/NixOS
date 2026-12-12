@@ -9,6 +9,7 @@
       services = {
         displayManager.noctalia-greeter.enable = true;
         gnome.gnome-keyring.enable = true;
+        speechd.enable = false;
         gvfs.enable = true;
         scx-loader = {
           enable = true;

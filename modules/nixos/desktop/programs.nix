@@ -13,6 +13,10 @@
           enable = true;
           binfmt = true;
         };
+        neovim = {
+          enable = true;
+          defaultEditor = true;
+        };
       };
 
       environment.systemPackages = with pkgs; [

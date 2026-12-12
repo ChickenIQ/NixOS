@@ -32,7 +32,7 @@
             mounts."/" = {
               enable = true;
               options.drive-chunk-size = "32M";
-              mountPoint = "${config.xdg.dataHome}/Cloud";
+              mountPoint = "${config.home.homeDirectory}/GDrive";
             };
           };
         };

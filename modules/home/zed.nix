@@ -49,8 +49,8 @@
               host = ''(builtins.getFlake "${self}").nixosConfigurations.''${${hostname}}.options'';
             in
             {
-              nixos.expr = host;
               home-manager.expr = "${host}.home-manager.users.type.getSubOptions [ ]";
+              nixos.expr = host;
             };
 
           languages.Nix.language_servers = [
@@ -59,8 +59,8 @@
           ];
 
           terminal = {
-            cursor_shape = "bar";
             shell.program = lib.getExe config.programs.fish.package;
+            cursor_shape = "bar";
           };
 
           telemetry = {

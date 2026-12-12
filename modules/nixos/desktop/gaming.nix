@@ -23,10 +23,7 @@
             libxtst
             libvdpau
           ];
-          extraCompatPackages = with pkgs; [
-            self.proton-cachyos
-            proton-ge-bin
-          ];
+          extraCompatPackages = [ pkgs.self.proton-cachyos ];
         };
       };
 

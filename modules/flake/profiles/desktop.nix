@@ -18,7 +18,6 @@
       helium
       kitty
       shell
-      nvim
       zed
     ];
 

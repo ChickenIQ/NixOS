@@ -22,6 +22,7 @@
 
           env = {
             ANTHROPIC_BASE_URL = "http://box-0.netbird.cloud:8317";
+            CLAUDE_CODE_AUTO_MODE_MODEL = "claude-sonnet-5-5";
             CLAUDE_CODE_IDE_SKIP_AUTO_INSTALL = "1";
             CLAUDE_CODE_AUTO_MODE_SERVER = "0";
           };
